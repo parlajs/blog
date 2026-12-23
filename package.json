@@ -1,0 +1,36 @@
+{
+  "name": "@parlajs/blog",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "links": "node scripts/links.ts",
+    "typecheck": "astro sync && tsc",
+    "validate": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run build && pnpm run links"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/starlight": "0.43.3",
+    "@parlajs/site-kit": "github:parlajs/site-kit#22283968a7fe58198d828ccb24a031d17ee67068",
+    "astro": "7.4.13",
+    "starlight-blog": "0.31.0",
+    "starlight-links-validator": "0.27.2"
+  },
+  "devDependencies": {
+    "@marcalexiei/oxfmt-config": "2.0.1",
+    "@marcalexiei/oxlint-config": "1.13.3",
+    "@types/node": "26.6.12",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
+}

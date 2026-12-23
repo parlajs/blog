@@ -1,0 +1,4 @@
+/* The showcase's sky, which marks the section in both sites' header links. */
+:root {
+  --site-links-mark: light-dark(#0284c7, #38bdf8);
+}
