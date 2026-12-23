@@ -14,34 +14,58 @@ My first version copied Parla: a compiler read JSON catalogs and wrote Blood fil
 It worked, but it was one more thing to run and a folder of generated code to commit.
 So I deleted it and wrote a macro.
 
-## A message is an enum variant
+## A catalog per language
 
-Its text in every language sits right above it, in ICU MessageFormat:
+As in Parla, a namespace groups the messages of one feature, with the same keys in every language.
+Here a catalog is a struct, and its texts are ICU MessageFormat:
 
-```blood wrap
-@derive(app.Messages)
-pub enum Cart {
-    @app.Messages(
-        en: "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
-        it: "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
-    )
-    Items { count: i64 },
+```blood wrap title="locales/en/cart.blood"
+namespace app.locales.en
+
+pub struct Cart {
+    items: str = "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
 }
-
-Cart.Items { count: 12345 }.text(.En) // 12,345 items
-Cart.Items { count: 12345 }.text(.It) // 12.345 articoli
 ```
 
-The macro reads those texts while your app compiles and writes the code that prints them.
-There is no generator, no generated file and no catalog to load.
+```blood wrap title="locales/it/cart.blood"
+namespace app.locales.it
+
+pub struct Cart {
+    items: str = "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
+}
+```
+
+The namespace names its catalogs, and derives the rest:
+
+```blood title="messages.blood"
+namespace app
+
+@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It }
+
+@derive(parla.Icu) pub struct Cart {
+    locale: Locale,
+    en: locales.en.Cart,
+    it: locales.it.Cart,
+}
+```
+
+While your app compiles, the macro reads those texts and writes `Cart.Message`: an enum with a variant for each key, and a field for each variable.
+`count` is an `i64`, because a text counts it:
+
+```blood
+Cart.Message.Items { count: 12345 }.text(.En) // 12,345 items
+Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
+```
+
+There is no generator to run, no generated file to commit and nothing to load.
 
 ## A mistake does not compile
 
-The macro knows the enum's fields, so it checks each text against them.
-Write `{prodotto}` where the field is `product`, and Blood stops:
+The macro checks every translation against the first language.
+Write `{prodotto}` in Italian where English says `{product}`, and Blood stops:
 
 ```txt wrap
-rejected derive_attr: OutOfStock: it: the text reads prodotto, which is no field
+rejected derive_attr: out_of_stock: it: the text reads prodotto, which the first locale's does not
 ```
 
 A missing translation or a broken plural stops it too: here is
@@ -49,20 +73,18 @@ A missing translation or a broken plural stops it too: here is
 
 ## Errors speak every language
 
-In Blood an error is a value, and now so is a message, so one enum can be both:
+In Blood an error is a value, and so is a message. So a message can be the error:
 
 ```blood wrap
-@derive(app.Messages)
-pub enum OrderError {
-    @app.Messages(
-        en: "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
-        it: "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
-    )
-    OutOfStock { product: str, left: i64 },
-}
+// locales/en
+out_of_stock: str = "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
+// locales/it
+out_of_stock: str = "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
+```
 
-fn order(product: str, wanted: i64, left: i64) fails { OrderError } {
-    if wanted > left { fail OrderError.OutOfStock { product: product.clone(), left } }
+```blood wrap
+fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message } {
+    if wanted > left { fail OrderError.Message.OutOfStock { product: product.clone(), left } }
 }
 ```
 
@@ -77,12 +99,12 @@ try { order("Chianti", 3, 1)? } catch {
 
 ## What you give up
 
-- **Texts live in the source.** Blood can't read a file while it compiles, so a translator can't work on a JSON file.
+- **The catalogs are Blood files.** Blood can't read a file while it compiles, so a translator can't work on JSON.
 - **It reads less than Parla.** Plurals, ordinals, selects and whole numbers work, in ICU or MessageFormat 2.
   Dates, currencies and markup don't yet: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/), never dropped in silence.
 - **Every language ships in the binary.** Nothing loads lazily.
 
-If your translators need files, or you write TypeScript, use Parla:
+If your translators need JSON, or you write TypeScript, use Parla:
 [how the two differ](https://parlajs.github.io/parla-blood/reference/next-to-parla/).
 
 ## Try it
@@ -90,7 +112,7 @@ If your translators need files, or you write TypeScript, use Parla:
 It is an experiment, and Blood is pre-alpha: an update of the language may break it. With Blood 0.0.19:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.1.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.2.0 --path parla
 blood pkg lock
 ```
 
