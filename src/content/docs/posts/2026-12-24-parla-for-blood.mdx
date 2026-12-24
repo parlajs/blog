@@ -7,116 +7,44 @@ authors: [marco]
 ---
 
 [Parla](https://parlajs.github.io/parla/) compiles message catalogs into typed TypeScript functions.
-[Blood](https://blood-lang.org) runs macros while it compiles, so I wondered how much of that work the language could do by itself.
+[Blood](https://blood-lang.org) runs macros while it compiles, so there a macro does all the work: no generator to run, no generated files to commit.
 
-My first version copied Parla: a compiler read JSON catalogs and wrote Blood files.
-It worked, but it was one more thing to run and a folder of generated code to commit.
-So I deleted it and wrote a macro.
+You write a catalog per language, a struct whose texts are ICU MessageFormat or MessageFormat 2:
 
-## A catalog per language
-
-As in Parla, a namespace groups the messages of one feature, with the same keys in every language.
-Here a catalog is a struct, and its texts are ICU MessageFormat:
-
-```blood wrap title="locales/en/cart.blood"
-namespace app.locales.en
-
-pub struct Cart {
-    items: str = "{count, plural, =0 {Your cart is empty} one {# item} other {# items}}",
-}
+```blood wrap
+pub struct Cart { items: str = "{count, plural, one {# articolo} other {# articoli}}" }
 ```
 
-```blood wrap title="locales/it/cart.blood"
-namespace app.locales.it
-
-pub struct Cart {
-    items: str = "{count, plural, =0 {Il carrello è vuoto} one {# articolo} other {# articoli}}",
-}
-```
-
-The namespace names its catalogs, and derives the rest:
-
-```blood title="messages.blood"
-namespace app
-
-@derive(Copy, Eq, parla.Locale) pub enum Locale { En, It }
-
-@derive(parla.Icu) pub struct Cart {
-    locale: Locale,
-    en: locales.en.Cart,
-    it: locales.it.Cart,
-}
-```
-
-While your app compiles, the macro reads those texts and writes `Cart.Message`: an enum with a variant for each key, and a field for each variable.
-`count` is an `i64`, because a text counts it:
+The macro writes a typed message for each key:
 
 ```blood
 Cart.Message.Items { count: 12345 }.text(.En) // 12,345 items
 Cart.Message.Items { count: 12345 }.text(.It) // 12.345 articoli
 ```
 
-There is no generator to run, no generated file to commit and nothing to load.
-
-## A mistake does not compile
-
-The macro checks every translation against the first language.
-Write `{prodotto}` in Italian where English says `{product}`, and Blood stops:
-
-```txt wrap
-rejected derive_attr: out_of_stock: it: the text reads `prodotto`, which the first locale's does not
-```
-
-A missing translation or a broken plural stops it too: here is
-[every error](https://parlajs.github.io/parla-blood/reference/compile-errors/).
+A missing translation, a broken plural or a misspelled variable [does not compile](https://parlajs.github.io/parla-blood/reference/compile-errors/).
 
 ## Errors speak every language
 
 In Blood an error is a value, and so is a message. So a message can be the error:
 
-```blood wrap
-// locales/en
-out_of_stock: str = "Only {left, plural, one {# bottle} other {# bottles}} of {product} left",
-// locales/it
-out_of_stock: str = "{left, plural, one {Resta solo # bottiglia} other {Restano solo # bottiglie}} di {product}",
-```
-
-```blood wrap
-fn order(product: str, wanted: i64, left: i64) fails { OrderError.Message } {
-    if wanted > left { fail OrderError.Message.OutOfStock { product: product.clone(), left } }
-}
-```
-
-`order` knows nothing of languages. Whoever shows the error picks one, last:
-
 ```blood
-try { order("Chianti", 3, 1)? } catch {
-    error => std.sys.Stdio.write_out("${error.text(locale)}\n")?,
-}
-// Resta solo 1 bottiglia di Chianti
+fail OrderError.Message.OutOfStock { product: "Chianti", left: 1 }
 ```
+
+The code that fails knows nothing of languages. Whoever shows the error picks one: `error.text(.It)` is "Resta solo 1 bottiglia di Chianti".
 
 ## What you give up
 
-- **The catalogs are Blood files.** Blood can't read a file while it compiles, so a translator can't work on JSON.
-- **It reads less than Parla.** Plurals, ordinals, selects, numbers, percentages, currencies, dates and times work, in ICU or MessageFormat 2.
-  Units and markup don't yet: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/), never dropped in silence.
-- **Every language ships in the binary.** Nothing loads lazily.
+- **JSON catalogs**: Blood can't read a file while it compiles.
+- **Units and markup**: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/) for now, never dropped in silence.
+- **Lazy loading**: every language ships in the binary.
 
-If your translators need JSON, or you write TypeScript, use Parla:
-[how the two differ](https://parlajs.github.io/parla-blood/reference/next-to-parla/).
+If you need those, or write TypeScript, use Parla: [how the two differ](https://parlajs.github.io/parla-blood/reference/next-to-parla/).
 
 ## Try it
 
-It is an experiment, and Blood is pre-alpha: an update of the language may break it. With Blood 0.0.22:
-
-```sh
-blood pkg add github:parlajs/parla-blood@v0.7.0 --path parla
-blood pkg lock
-```
-
-Then follow [Getting started](https://parlajs.github.io/parla-blood/getting-started/), or play with the
-[showcase](https://parlajs.github.io/parla-blood/showcase/): its messages are this package, compiled to WebAssembly and running in the page.
-Source: [GitHub](https://github.com/parlajs/parla-blood).
+[Getting started](https://parlajs.github.io/parla-blood/getting-started/) sets it up, and the [showcase](https://parlajs.github.io/parla-blood/showcase/) runs it in your browser.
+It is an experiment, and Blood is pre-alpha: an update of the language may break it. Source: [GitHub](https://github.com/parlajs/parla-blood).
 
 Parla for Blood is built with love and the help of AI coding tools.
