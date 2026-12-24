@@ -18,7 +18,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "7.4.0",
     "@astrojs/starlight": "0.43.3",
-    "@parlajs/site-kit": "github:parlajs/site-kit#22283968a7fe58198d828ccb24a031d17ee67068",
+    "@parlajs/site-kit": "github:parlajs/site-kit#aa27963c56a5e4a15375733201f9d3341e88237d",
     "astro": "7.4.13",
     "starlight-blog": "0.31.0",
     "starlight-links-validator": "0.27.2"
