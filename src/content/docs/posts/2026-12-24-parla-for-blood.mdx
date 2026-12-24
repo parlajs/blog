@@ -64,7 +64,7 @@ The macro checks every translation against the first language.
 Write `{prodotto}` in Italian where English says `{product}`, and Blood stops:
 
 ```txt wrap
-rejected derive_attr: out_of_stock: it: the text reads prodotto, which the first locale's does not
+rejected derive_attr: out_of_stock: it: the text reads `prodotto`, which the first locale's does not
 ```
 
 A missing translation or a broken plural stops it too: here is
@@ -99,8 +99,8 @@ try { order("Chianti", 3, 1)? } catch {
 ## What you give up
 
 - **The catalogs are Blood files.** Blood can't read a file while it compiles, so a translator can't work on JSON.
-- **It reads less than Parla.** Plurals, ordinals, selects, numbers, percentages and currencies work, in ICU or MessageFormat 2.
-  Dates, units and markup don't yet: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/), never dropped in silence.
+- **It reads less than Parla.** Plurals, ordinals, selects, numbers, percentages, currencies, dates and times work, in ICU or MessageFormat 2.
+  Units and markup don't yet: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/), never dropped in silence.
 - **Every language ships in the binary.** Nothing loads lazily.
 
 If your translators need JSON, or you write TypeScript, use Parla:
@@ -108,10 +108,10 @@ If your translators need JSON, or you write TypeScript, use Parla:
 
 ## Try it
 
-It is an experiment, and Blood is pre-alpha: an update of the language may break it. With Blood 0.0.19:
+It is an experiment, and Blood is pre-alpha: an update of the language may break it. With Blood 0.0.22:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.4.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.7.0 --path parla
 blood pkg lock
 ```
 
