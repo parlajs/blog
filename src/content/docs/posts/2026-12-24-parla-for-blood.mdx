@@ -99,7 +99,7 @@ try { order("Chianti", 3, 1)? } catch {
 ## What you give up
 
 - **The catalogs are Blood files.** Blood can't read a file while it compiles, so a translator can't work on JSON.
-- **It reads less than Parla.** Plurals, ordinals, selects and whole numbers work, in ICU or MessageFormat 2.
+- **It reads less than Parla.** Plurals, ordinals, selects, whole numbers, decimals and percentages work, in ICU or MessageFormat 2.
   Dates, currencies and markup don't yet: they are [refused](https://parlajs.github.io/parla-blood/reference/syntax/), never dropped in silence.
 - **Every language ships in the binary.** Nothing loads lazily.
 
@@ -111,7 +111,7 @@ If your translators need JSON, or you write TypeScript, use Parla:
 It is an experiment, and Blood is pre-alpha: an update of the language may break it. With Blood 0.0.19:
 
 ```sh
-blood pkg add github:parlajs/parla-blood@v0.2.0 --path parla
+blood pkg add github:parlajs/parla-blood@v0.3.0 --path parla
 blood pkg lock
 ```
 
