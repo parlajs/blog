@@ -7,15 +7,13 @@ import { defineConfig } from 'astro/config';
 import starlightBlog from 'starlight-blog';
 import starlightLinksValidator from 'starlight-links-validator';
 
-const base = '/blog';
+import { base, description, site, socialImage, title } from './src/site.ts';
 
 export default defineConfig({
-  site: 'https://parlajs.github.io',
+  site,
   base,
   // The port Parla's other sites link in dev.
   server: { port: 4323 },
-  // starlight-blog needs a folder: the posts' is the home.
-  redirects: { '/': `${base}/posts/` },
   markdown: {
     processor: unified({
       rehypePlugins: [
@@ -26,10 +24,14 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Parla blog',
-      description: 'News of Parla, for TypeScript and for Blood.',
+      title,
+      description,
       logo: { light: './public/logo.svg', dark: './public/logo-dark.svg', replacesTitle: true },
       favicon: '/icon.svg',
+      head: Object.entries(socialImage).map(([property, content]) => ({
+        tag: 'meta',
+        attrs: { property, content },
+      })),
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/parlajs/blog' }],
       expressiveCode: {
         ...expressiveCode,

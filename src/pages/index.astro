@@ -1,0 +1,28 @@
+---
+// starlight-blog needs a folder: the posts' is the home. Astro's own redirects show nothing where a link is shared.
+import { base, description, site, socialImage, title } from '../site.ts';
+
+const home = `${base}/posts/`;
+const properties = {
+  'og:title': title,
+  'og:description': description,
+  'og:url': `${site}${home}`,
+  ...socialImage,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta http-equiv="refresh" content={`0;url=${home}`} />
+    <link rel="canonical" href={`${site}${home}`} />
+    <meta name="description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {Object.entries(properties).map(([property, content]) => <meta {property} {content} />)}
+  </head>
+  <body>
+    <a href={home}>{title}</a>
+  </body>
+</html>
