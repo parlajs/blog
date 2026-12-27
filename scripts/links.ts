@@ -1,11 +1,16 @@
-/** @file Fails on a built post's link to another of Parla's sites that is broken: the build checks only the blog's own. */
+/** @file Fails on a built post's link or social image from another of Parla's sites that is broken: the build checks only the blog's own. */
 
 import { glob, readFile } from 'node:fs/promises';
 
 const pages = new Map<string, Array<string>>();
-for await (const file of glob('dist/posts/**/*.html')) {
+for await (const file of glob('dist/**/*.html')) {
   const html = await readFile(file, 'utf8');
   const article = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+  const image = /property="og:image" content="(?<src>[^"]*)"/.exec(html)?.groups?.src;
+  if (image === undefined) {
+    throw new Error(`${file} has no social image`);
+  }
+  pages.set(image, [...(pages.get(image) ?? []), file]);
   for (const { groups } of article.matchAll(
     /href="(?<href>https:\/\/parlajs\.github\.io\/[^"]*)"/g,
   )) {
