@@ -20,7 +20,7 @@
     "@astrojs/starlight": "0.43.3",
     "@parlajs/site-kit": "github:parlajs/site-kit#edd7729806a2f1a9b87642706757284b7ef538a2",
     "astro": "7.4.13",
-    "starlight-blog": "0.31.0",
+    "starlight-blog": "0.31.1",
     "starlight-links-validator": "0.27.2"
   },
   "devDependencies": {
